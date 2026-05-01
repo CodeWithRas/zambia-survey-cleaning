@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Survey Data Cleaning & Analysis | Mutila Kasonkomona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root { --black:#090c0f;--dark:#0e1318;--card:#131a22;--border:#1e2a35;--gold:#c9a84c;--white:#f0ece4;--muted:#6b7a8d;--teal:#2a8f6f;--red:#c0392b;--blue:#2e86ab; }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--black);color:var(--white);font-family:'DM Sans',sans-serif;font-weight:300;line-height:1.7;}
+  header{background:var(--dark);border-bottom:1px solid var(--border);padding:3rem 2rem 2.5rem;text-align:center;}
+  .back-link{display:inline-block;font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);text-decoration:none;margin-bottom:2rem;transition:color 0.2s;}
+  .back-link:hover{color:var(--gold);}
+  .project-tag{font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--teal);margin-bottom:1rem;}
+  h1{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,3rem);font-weight:900;line-height:1.1;margin-bottom:1rem;max-width:720px;margin-left:auto;margin-right:auto;}
+  h1 span{color:var(--gold);}
+  .meta{display:flex;justify-content:center;gap:2rem;flex-wrap:wrap;margin-top:1.5rem;}
+  .meta-item{font-family:'DM Mono',monospace;font-size:0.72rem;letter-spacing:0.1em;color:var(--muted);}
+  .meta-item strong{color:var(--white);}
+  main{max-width:900px;margin:0 auto;padding:3.5rem 2rem 5rem;}
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);margin-bottom:3.5rem;}
+  .kpi-card{background:var(--card);padding:1.5rem;text-align:center;}
+  .kpi-value{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:900;line-height:1;margin-bottom:0.4rem;}
+  .kpi-label{font-family:'DM Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);}
+  h2{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;color:var(--white);margin-bottom:1rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border);}
+  h3{font-family:'DM Mono',monospace;font-size:0.85rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin:1.8rem 0 0.6rem;}
+  p{color:#b0aaa0;margin-bottom:1rem;font-size:0.95rem;}
+  section{margin-bottom:3.5rem;}
+  .chart-block{background:var(--dark);border:1px solid var(--border);padding:1.5rem;margin:1.5rem 0;text-align:center;}
+  .chart-block img{width:100%;height:auto;display:block;}
+  .chart-caption{font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;color:var(--muted);margin-top:0.8rem;}
+  .finding{background:var(--card);border-left:3px solid var(--gold);padding:1rem 1.5rem;margin-bottom:1rem;font-size:0.9rem;color:#b0aaa0;}
+  .finding strong{color:var(--white);}
+  .finding.teal{border-left-color:var(--teal);}
+  .finding.red{border-left-color:var(--red);}
+  .steps{counter-reset:step;}
+  .step{counter-increment:step;display:flex;gap:1.2rem;align-items:flex-start;margin-bottom:1.2rem;}
+  .step::before{content:counter(step);font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:var(--border);min-width:2rem;line-height:1;margin-top:0.1rem;}
+  .step-content .step-title{font-family:'DM Mono',monospace;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--gold);margin-bottom:0.3rem;}
+  .step-content p{margin:0;font-size:0.88rem;}
+  .tools-row{display:flex;gap:0.6rem;flex-wrap:wrap;margin-top:1rem;}
+  .tool-chip{background:var(--card);border:1px solid var(--border);font-family:'DM Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;padding:0.3rem 0.8rem;color:var(--gold);}
+  pre{background:var(--card);border:1px solid var(--border);padding:1.2rem 1.5rem;overflow-x:auto;font-family:'DM Mono',monospace;font-size:0.78rem;line-height:1.65;color:#9db8cc;margin:1rem 0;}
+  .cm{color:var(--muted);} .ck{color:var(--gold);} .cs{color:var(--teal);}
+  footer{text-align:center;padding:2rem;border-top:1px solid var(--border);font-family:'DM Mono',monospace;font-size:0.68rem;letter-spacing:0.1em;color:var(--muted);}
+  footer a{color:var(--gold);text-decoration:none;}
+  @media(max-width:640px){.kpi-grid{grid-template-columns:1fr 1fr;}}
+</style>
+</head>
+<body>
+<header>
+  <a href="../index.html" class="back-link">← Back to Portfolio</a>
+  <div class="project-tag">Survey Data · KoBoToolbox · Data Cleaning & Analysis</div>
+  <h1>Zambia Household Survey<br/><span>Data Cleaning & Analysis</span></h1>
+  <div class="meta">
+    <div class="meta-item"><strong>Author</strong> &nbsp;Mutila Kasonkomona</div>
+    <div class="meta-item"><strong>Tools</strong> &nbsp;Python, Pandas, Matplotlib</div>
+    <div class="meta-item"><strong>Context</strong> &nbsp;KoBoToolbox Survey · 500 Respondents</div>
+    <div class="meta-item"><strong>Year</strong> &nbsp;2025</div>
+  </div>
+</header>
+<main>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--red);">535</div><div class="kpi-label">Raw Records</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--gold);">35</div><div class="kpi-label">Duplicates Removed</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--teal);">500</div><div class="kpi-label">Clean Records</div></div>
+    <div class="kpi-card"><div class="kpi-value" style="color:var(--teal);">100%</div><div class="kpi-label">Final Completeness</div></div>
+  </div>
+
+  <section>
+    <h2>Project Overview</h2>
+    <p>Field survey data collected through KoBoToolbox is almost always messy. Enumerators make data entry errors, respondents skip questions, and the same value gets recorded in five different ways. Before any analysis can happen, the data must be cleaned — thoroughly and systematically.</p>
+    <p>This project simulates a 500-household survey conducted across 10 Zambian provinces, intentionally introducing the exact types of errors found in real field data: duplicates, invalid values, missing entries, and inconsistent formatting. The full cleaning pipeline is documented and visualised, followed by a complete analytical report on the cleaned dataset.</p>
+    <div class="tools-row">
+      <span class="tool-chip">Python 3</span><span class="tool-chip">Pandas</span><span class="tool-chip">Matplotlib</span><span class="tool-chip">NumPy</span><span class="tool-chip">KoBoToolbox</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Cleaning Pipeline</h2>
+    <div class="steps">
+      <div class="step"><div class="step-content"><div class="step-title">Remove Duplicates</div><p>35 duplicate respondent records identified and removed using unique respondent IDs. Raw dataset had 535 rows — cleaned to 500.</p></div></div>
+      <div class="step"><div class="step-content"><div class="step-title">Standardise Gender</div><p>8 different formats for gender ("Male","male","M","MALE","1") standardised to two clean values. Invalid entries set to null and flagged.</p></div></div>
+      <div class="step"><div class="step-content"><div class="step-title">Fix Age Values</div><p>Invalid ages (999, -1, 0, 150) replaced with NaN. Missing values imputed with median age by province to preserve data integrity.</p></div></div>
+      <div class="step"><div class="step-content"><div class="step-title">Clean Income Data</div><p>Error codes (-999) and negative values removed. Missing income values imputed with provincial median income.</p></div></div>
+      <div class="step"><div class="step-content"><div class="step-title">Standardise Categorical Variables</div><p>Education, water source, and phone ownership all had multiple formats. All standardised to consistent, analysis-ready values.</p></div></div>
+      <div class="step"><div class="step-content"><div class="step-title">Engineer New Variables</div><p>Created AgeGroup and IncomeGroup bins for segmentation analysis. Added derived variables for richer cross-tabulation.</p></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Visualisations</h2>
+    <h3>Data Quality Dashboard</h3>
+    <p>The dashboard shows all cleaning steps, the resulting cleaned distributions, and cross-variable analysis across gender, province, education, income, and water source.</p>
+    <div class="chart-block">
+      <img src="survey_cleaning_dashboard.png" alt="Survey data cleaning dashboard"/>
+      <div class="chart-caption">Fig 1. Nine-panel data quality and analysis dashboard — 500 respondents, 10 provinces</div>
+    </div>
+    <h3>Before vs After Cleaning</h3>
+    <div class="chart-block">
+      <img src="survey_before_after.png" alt="Before and after data cleaning comparison"/>
+      <div class="chart-caption">Fig 2. Data quality issues before cleaning vs zero issues after cleaning</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Code Sample</h2>
+<pre><span class="cm"># Standardise gender — 8 formats → 2 clean values</span>
+gender_map = {<span class="cs">"male"</span>:<span class="cs">"Male"</span>, <span class="cs">"M"</span>:<span class="cs">"Male"</span>, <span class="cs">"MALE"</span>:<span class="cs">"Male"</span>, <span class="cs">"1"</span>:<span class="cs">"Male"</span>,
+              <span class="cs">"female"</span>:<span class="cs">"Female"</span>, <span class="cs">"F"</span>:<span class="cs">"Female"</span>, <span class="cs">"FEMALE"</span>:<span class="cs">"Female"</span>, <span class="cs">"2"</span>:<span class="cs">"Female"</span>}
+df[<span class="cs">"gender"</span>] = df[<span class="cs">"gender"</span>].replace(gender_map)
+
+<span class="cm"># Fix invalid ages and impute missing with median</span>
+df.loc[(df[<span class="cs">"age"</span>] > 100) | (df[<span class="cs">"age"</span>] < 15), <span class="cs">"age"</span>] = np.nan
+df[<span class="cs">"age"</span>] = df[<span class="cs">"age"</span>].fillna(df[<span class="cs">"age"</span>].median())
+
+<span class="cm"># Remove duplicates by respondent ID</span>
+df = df.drop_duplicates(subset=[<span class="cs">"respondent_id"</span>], keep=<span class="cs">"first"</span>)</pre>
+    <p>Full source code on <a href="https://github.com/CodeWithRas" style="color:var(--gold);">GitHub →</a></p>
+  </section>
+
+  <section>
+    <h2>Key Findings</h2>
+    <div class="finding red"><strong>1. 6.5% of raw records were duplicates.</strong><br/>35 out of 535 records were exact duplicates — a rate consistent with real field data collected across multiple enumerators. Without deduplication, all downstream analysis would be skewed.</div>
+    <div class="finding"><strong>2. Gender inconsistency was the most common data entry issue.</strong><br/>Field enumerators recorded gender in 8 different formats. Standardisation is critical before any gender-disaggregated analysis can be produced for donor reports.</div>
+    <div class="finding teal"><strong>3. Education level strongly predicts income.</strong><br/>Respondents with tertiary education earned significantly more than those with no formal education. This finding has direct implications for programme targeting in livelihood interventions.</div>
+    <div class="finding"><strong>4. Phone ownership varies dramatically by province.</strong><br/>Urban provinces show significantly higher mobile phone ownership than rural ones — a key factor for programmes planning to use mobile-based data collection or service delivery.</div>
+  </section>
+</main>
+<footer>Mutila Kasonkomona &nbsp;·&nbsp; Data Analyst, Lusaka &nbsp;·&nbsp;<a href="https://github.com/CodeWithRas">GitHub</a> &nbsp;·&nbsp;<a href="mailto:officialmutila@gmail.com">officialmutila@gmail.com</a> &nbsp;·&nbsp;<a href="https://wa.me/260972008816">WhatsApp</a></footer>
+</body>
+</html>
